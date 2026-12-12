@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今晚幾點睡？｜睡眠規劃小幫手</title>
+<style>
+:root{--ink:#18243b;--muted:#65728a;--bg:#f4f6fb;--card:#fff;--accent:#5268c9;--soft:#e9edff;--line:#e5e9f2}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#edf1ff,#f8f9fc 55%,#eaf5f3);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:var(--ink)}
+main{max-width:900px;margin:auto;padding:28px 18px 60px}.hero{padding:28px 4px 20px}.eyebrow{color:var(--accent);font-weight:750;letter-spacing:.08em;font-size:13px}.hero h1{font-size:clamp(30px,6vw,46px);margin:8px 0}.hero p{color:var(--muted);margin:0;line-height:1.7}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 10px 30px #29385d0b}.card h2{font-size:19px;margin:0 0 16px}.field{margin:14px 0}.field label{display:block;font-size:14px;font-weight:700;margin-bottom:7px}.field small{display:block;color:var(--muted);font-weight:400;margin-top:5px}input,select{width:100%;padding:12px 13px;border:1px solid #d8deeb;border-radius:11px;font:inherit;color:var(--ink);background:white}input:focus,select:focus{outline:3px solid #dfe5ff;border-color:var(--accent)}
+button{border:0;border-radius:12px;background:var(--accent);color:white;padding:13px 18px;font:inherit;font-weight:750;cursor:pointer}button.secondary{background:var(--soft);color:var(--accent)}button:hover{filter:brightness(.97)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.result{grid-column:1/-1;background:#192747;color:white;border-radius:22px;padding:24px;display:none}.result.show{display:block}.result .muted{color:#c6d0e8}.time{font-size:clamp(42px,9vw,64px);font-weight:850;letter-spacing:-.04em;margin:6px 0}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip{background:#ffffff1c;border:1px solid #ffffff30;border-radius:99px;padding:6px 11px;font-size:13px}.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.step{background:#ffffff12;border-radius:13px;padding:13px}.step b{display:block;margin-bottom:5px}.step span{font-size:13px;color:#d4dcef;line-height:1.5}.note{font-size:13px;color:var(--muted);line-height:1.7;margin-top:14px}.saved{margin-top:16px}.saved-item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.saved-item strong{display:block}.saved-item small{color:var(--muted)}.empty{color:var(--muted);font-size:14px}.status{font-size:13px;color:var(--muted);margin-top:8px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.result{grid-column:auto}.plan{grid-template-columns:1fr}.card{padding:18px}}
+</style>
+</head>
+<body>
+<main>
+ <header class="hero">
+  <div class="eyebrow">SLEEP ROUTINE PLANNER</div>
+  <h1>今晚幾點睡？🌙</h1>
+  <p>輸入起床時間與作息，幫自己算出建議就寢時間、安排睡前流程，並留下每天的睡眠紀錄。</p>
+ </header>
+ <section class="grid">
+  <div class="card">
+   <h2>① 你的作息資料</h2>
+   <div class="field"><label for="age">年齡</label><input id="age" type="number" min="13" max="17" value="16"><small>目前版本以 13–17 歲青少年建議為基準。</small></div>
+   <div class="field"><label for="wake">平常需要起床的時間</label><input id="wake" type="time" value="06:30"></div>
+   <div class="field"><label for="duration">希望每晚睡多久</label><select id="duration"><option value="8">8 小時（建議範圍下限）</option><option value="8.5">8 小時 30 分</option><option value="9" selected>9 小時（建議目標）</option><option value="9.5">9 小時 30 分</option><option value="10">10 小時（建議範圍上限）</option></select><small>青少年通常建議每晚睡 8–10 小時。</small></div>
+   <div class="field"><label for="latency">躺下後通常多久睡著？</label><select id="latency"><option value="10">約 10 分鐘</option><option value="15" selected>約 15 分鐘</option><option value="20">約 20 分鐘</option><option value="30">約 30 分鐘</option></select><small>會把這段時間加進「上床時間」計算。</small></div>
+   <div class="actions"><button id="calculate">計算我的睡眠計畫</button></div>
+  </div>
+  <div class="card">
+   <h2>② 提醒與紀錄</h2>
+   <p style="color:var(--muted);line-height:1.65;font-size:14px">允許通知後，網站開著時會在建議上床時間提醒你。也可以把每天實際睡覺與起床時間記下來。</p>
+   <div class="actions"><button class="secondary" id="notify">開啟睡前通知</button></div>
+   <div class="status" id="notifyStatus">尚未設定通知。</div>
+   <div class="field"><label for="actualBed">實際上床時間</label><input id="actualBed" type="time"></div>
+   <div class="field"><label for="actualWake">實際起床時間</label><input id="actualWake" type="time"></div>
+   <div class="field"><label for="memo">今天的備註（選填）</label><input id="memo" type="text" maxlength="80" placeholder="例如：晚自習、運動、讀書"></div>
+   <div class="actions"><button id="save">儲存今天紀錄</button></div>
+   <p class="note">資料只保存在這台裝置的瀏覽器中，不會上傳。清除瀏覽器資料可能會讓紀錄消失。</p>
+  </div>
+  <div class="result" id="result">
+   <div class="muted">建議上床時間</div><div class="time" id="bedtime">21:15</div>
+   <div class="chips"><span class="chip" id="sleepChip">目標睡眠 9 小時</span><span class="chip" id="wakeChip">06:30 起床</span></div>
+   <p class="muted" id="explain"></p>
+   <div class="plan">
+    <div class="step"><b id="windTime">20:15</b><span>開始放慢步調：完成作業、整理明天用品。</span></div>
+    <div class="step"><b id="screenTime">20:45</b><span>減少螢幕刺激，調暗燈光，避免含咖啡因飲料。</span></div>
+    <div class="step"><b id="bedStep">21:15</b><span>上床休息，讓身體準備入睡。</span></div>
+   </div>
+  </div>
+ </section>
+ <section class="card saved">
+  <h2>③ 睡眠紀錄</h2>
+  <div id="records"><p class="empty">目前還沒有紀錄。儲存今天的睡眠時間後，就會顯示在這裡。</p></div>
+  <div class="actions"><button class="secondary" id="clear">清除所有紀錄</button></div>
+ </section>
+ <p class="note">小提醒：這是一般作息規劃工具，不是醫療診斷。若長期睡不好、白天常常非常疲倦，建議和家長或醫療專業人員討論。若你的年齡不在 13–17 歲，請不要套用這個版本的睡眠建議。</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let recommendedBed=null, reminderTimer=null;
+const pad=n=>String(n).padStart(2,'0');
+function mins(t){const [h,m]=t.split(':').map(Number);return h*60+m}
+function clock(n){n=(n+1440)%1440;return pad(Math.floor(n/60))+':'+pad(n%60)}
+function calculate(){
+ const age=Number($('age').value), wake=$('wake').value, hours=Number($('duration').value), latency=Number($('latency').value);
+ if(age<13||age>17||!wake){alert('請輸入 13–17 歲的年齡，並選擇起床時間。');return}
+ const asleep=mins(wake)-hours*60; recommendedBed=asleep-latency;
+ $('bedtime').textContent=clock(recommendedBed);
+ $('sleepChip').textContent='目標睡眠 '+hours+' 小時';
+ $('wakeChip').textContent=clock(mins(wake))+' 起床';
+ $('explain').textContent=`預計在 ${clock(asleep)} 左右入睡，預留約 ${latency} 分鐘讓自己慢慢睡著。`;
+ $('windTime').textContent=clock(recommendedBed-60);
+ $('screenTime').textContent=clock(recommendedBed-30);
+ $('bedStep').textContent=clock(recommendedBed);
+ $('result').classList.add('show');
+ localStorage.setItem('sleepPlan',JSON.stringify({age,wake,hours,latency,bed:recommendedBed}));
+ scheduleReminder();
+}
+function scheduleReminder(){
+ if(reminderTimer)clearTimeout(reminderTimer);
+ if(!recommendedBed||Notification.permission!=='granted')return;
+ const now=new Date(), target=new Date();target.setHours(Math.floor(recommendedBed/60),recommendedBed%60,0,0);
+ if(target<=now)target.setDate(target.getDate()+1);
+ reminderTimer=setTimeout(()=>{new Notification('睡前提醒 🌙',{body:'差不多該放慢步調，準備上床休息了！'});scheduleReminder()},target-now);
+}
+$('calculate').onclick=calculate;
+$('notify').onclick=async()=>{
+ if(!('Notification'in window)){$('notifyStatus').textContent='這個瀏覽器不支援通知。';return}
+ const p=await Notification.requestPermission();
+ $('notifyStatus').textContent=p==='granted'?'已允許通知。請保持網站開啟，提醒才會準時出現。': '尚未取得通知權限，請在瀏覽器設定中允許通知。';
+ scheduleReminder();
+};
+function getRecords(){try{return JSON.parse(localStorage.getItem('sleepRecords')||'[]')}catch{return []}}
+function render(){
+ const data=getRecords();
+ if(!data.length){$('records').innerHTML='<p class="empty">目前還沒有紀錄。儲存今天的睡眠時間後，就會顯示在這裡。</p>';return}
+ $('records').innerHTML=data.slice().reverse().map(r=>`<div class="saved-item"><div><strong>${r.date}　${r.bed} → ${r.wake}</strong><small>${r.duration} 小時${r.memo?' · '+escapeHtml(r.memo):''}</small></div><span>已儲存</span></div>`).join('');
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('save').onclick=()=>{
+ const bed=$('actualBed').value,wake=$('actualWake').value;
+ if(!bed||!wake){alert('請先填寫實際上床與起床時間。');return}
+ let d=mins(wake)-mins(bed);if(d<0)d+=1440;
+ const row={date:new Date().toLocaleDateString('zh-TW'),bed,wake,duration:(d/60).toFixed(1),memo:$('memo').value};
+ const data=getRecords();data.push(row);localStorage.setItem('sleepRecords',JSON.stringify(data));$('memo').value='';render();
+};
+$('clear').onclick=()=>{if(confirm('確定要清除所有睡眠紀錄嗎？')){localStorage.removeItem('sleepRecords');render()}};
+const saved=JSON.parse(localStorage.getItem('sleepPlan')||'null');
+if(saved){$('age').value=saved.age;$('wake').value=saved.wake;$('duration').value=String(saved.hours);$('latency').value=String(saved.latency);calculate()}
+render();
+</script>
+</body>
+</html>
