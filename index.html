@@ -10,7 +10,7 @@
 main{max-width:900px;margin:auto;padding:28px 18px 60px}.hero{padding:28px 4px 20px}.eyebrow{color:var(--accent);font-weight:750;letter-spacing:.08em;font-size:13px}.hero h1{font-size:clamp(30px,6vw,46px);margin:8px 0}.hero p{color:var(--muted);margin:0;line-height:1.7}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 10px 30px #29385d0b}.card h2{font-size:19px;margin:0 0 16px}.field{margin:14px 0}.field label{display:block;font-size:14px;font-weight:700;margin-bottom:7px}.field small{display:block;color:var(--muted);font-weight:400;margin-top:5px}input,select{width:100%;padding:12px 13px;border:1px solid #d8deeb;border-radius:11px;font:inherit;color:var(--ink);background:white}input:focus,select:focus{outline:3px solid #dfe5ff;border-color:var(--accent)}
 button{border:0;border-radius:12px;background:var(--accent);color:white;padding:13px 18px;font:inherit;font-weight:750;cursor:pointer}button.secondary{background:var(--soft);color:var(--accent)}button:hover{filter:brightness(.97)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.result{grid-column:1/-1;background:#192747;color:white;border-radius:22px;padding:24px;display:none}.result.show{display:block}.result .muted{color:#c6d0e8}.time{font-size:clamp(42px,9vw,64px);font-weight:850;letter-spacing:-.04em;margin:6px 0}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip{background:#ffffff1c;border:1px solid #ffffff30;border-radius:99px;padding:6px 11px;font-size:13px}.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.step{background:#ffffff12;border-radius:13px;padding:13px}.step b{display:block;margin-bottom:5px}.step span{font-size:13px;color:#d4dcef;line-height:1.5}.note{font-size:13px;color:var(--muted);line-height:1.7;margin-top:14px}.saved{margin-top:16px}.saved-item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.saved-item strong{display:block}.saved-item small{color:var(--muted)}.empty{color:var(--muted);font-size:14px}.status{font-size:13px;color:var(--muted);margin-top:8px}
+.result{grid-column:1/-1;background:#192747;color:white;border-radius:22px;padding:24px;display:none}.result.show{display:block}.result .muted{color:#c6d0e8}.time{font-size:clamp(42px,9vw,64px);font-weight:850;letter-spacing:-.04em;margin:6px 0}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip{background:#ffffff1c;border:1px solid #ffffff30;border-radius:99px;padding:6px 11px;font-size:13px}.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.step{background:#ffffff12;border-radius:13px;padding:13px}.step b{display:block;margin-bottom:5px}.step span{font-size:13px;color:#d4dcef;line-height:1.5}.note{font-size:13px;color:var(--muted);line-height:1.7;margin-top:14px}.saved{margin-top:16px}.saved-item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.saved-item strong{display:block}.saved-item small{color:var(--muted)}.record-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.record-actions button{padding:7px 10px;font-size:12px}.record-actions .danger{background:#fff0f0;color:#b42318}.empty{color:var(--muted);font-size:14px}.status{font-size:13px;color:var(--muted);margin-top:8px}
 @media(max-width:680px){.grid{grid-template-columns:1fr}.result{grid-column:auto}.plan{grid-template-columns:1fr}.card{padding:18px}}
 </style>
 </head>
@@ -24,9 +24,9 @@ button{border:0;border-radius:12px;background:var(--accent);color:white;padding:
  <section class="grid">
   <div class="card">
    <h2>① 你的作息資料</h2>
-   <div class="field"><label for="age">年齡</label><input id="age" type="number" min="13" max="17" value="16"><small>目前版本以 13–17 歲青少年建議為基準。</small></div>
+   <div class="field"><label for="age">年齡</label><div style="display:flex;gap:8px"><input id="age" type="number" min="0" max="120" step="1" value="16"><select id="ageUnit"><option value="years">歲</option><option value="months">個月</option></select></div><small>適用所有年齡；未滿 1 歲請選「個月」。</small></div>
    <div class="field"><label for="wake">平常需要起床的時間</label><input id="wake" type="time" value="06:30"></div>
-   <div class="field"><label for="duration">希望每晚睡多久</label><select id="duration"><option value="8">8 小時（建議範圍下限）</option><option value="8.5">8 小時 30 分</option><option value="9" selected>9 小時（建議目標）</option><option value="9.5">9 小時 30 分</option><option value="10">10 小時（建議範圍上限）</option></select><small>青少年通常建議每晚睡 8–10 小時。</small></div>
+   <div class="field"><label for="duration">每日目標睡眠時數</label><select id="duration"></select><small id="ageGuide">依年齡自動提供建議範圍。</small></div><div class="field" id="napField" style="display:none"><label for="naps">白天小睡總時數</label><input id="naps" type="number" min="0" max="16" step="0.5" value="2"><small>嬰幼兒的建議睡眠時數包含白天小睡。</small></div>
    <div class="field"><label for="latency">躺下後通常多久睡著？</label><select id="latency"><option value="10">約 10 分鐘</option><option value="15" selected>約 15 分鐘</option><option value="20">約 20 分鐘</option><option value="30">約 30 分鐘</option></select><small>會把這段時間加進「上床時間」計算。</small></div>
    <div class="actions"><button id="calculate">計算我的睡眠計畫</button></div>
   </div>
@@ -35,10 +35,12 @@ button{border:0;border-radius:12px;background:var(--accent);color:white;padding:
    <p style="color:var(--muted);line-height:1.65;font-size:14px">允許通知後，網站開著時會在建議上床時間提醒你。也可以把每天實際睡覺與起床時間記下來。</p>
    <div class="actions"><button class="secondary" id="notify">開啟睡前通知</button></div>
    <div class="status" id="notifyStatus">尚未設定通知。</div>
+   <div class="field"><label for="recordDate">紀錄日期</label><input id="recordDate" type="date"><small>忘記記錄時，可以選昨天或更早的日期補登。</small></div>
    <div class="field"><label for="actualBed">實際上床時間</label><input id="actualBed" type="time"></div>
    <div class="field"><label for="actualWake">實際起床時間</label><input id="actualWake" type="time"></div>
-   <div class="field"><label for="memo">今天的備註（選填）</label><input id="memo" type="text" maxlength="80" placeholder="例如：晚自習、運動、讀書"></div>
-   <div class="actions"><button id="save">儲存今天紀錄</button></div>
+   <div class="field"><label for="memo">備註（選填）</label><input id="memo" type="text" maxlength="80" placeholder="例如：晚自習、運動、讀書"></div>
+   <div class="actions"><button id="save">儲存紀錄</button><button class="secondary" id="cancelEdit" type="button" style="display:none">取消編輯</button></div>
+   <div class="status" id="recordStatus">每個日期可保存一筆紀錄；再次儲存同一天會更新原紀錄。</div>
    <p class="note">資料只保存在這台裝置的瀏覽器中，不會上傳。清除瀏覽器資料可能會讓紀錄消失。</p>
   </div>
   <div class="result" id="result">
@@ -54,64 +56,83 @@ button{border:0;border-radius:12px;background:var(--accent);color:white;padding:
  </section>
  <section class="card saved">
   <h2>③ 睡眠紀錄</h2>
-  <div id="records"><p class="empty">目前還沒有紀錄。儲存今天的睡眠時間後，就會顯示在這裡。</p></div>
+  <div id="records"><p class="empty">目前還沒有紀錄。儲存睡眠時間後，就會顯示在這裡。</p></div>
   <div class="actions"><button class="secondary" id="clear">清除所有紀錄</button></div>
  </section>
- <p class="note">小提醒：這是一般作息規劃工具，不是醫療診斷。若長期睡不好、白天常常非常疲倦，建議和家長或醫療專業人員討論。若你的年齡不在 13–17 歲，請不要套用這個版本的睡眠建議。</p>
+ <p class="note">小提醒：這是一般作息規劃工具，不是醫療診斷。不同年齡的建議睡眠範圍不同；若長期睡不好或白天常常非常疲倦，建議和家長或醫療專業人員討論。</p>
 </main>
 <script>
-const $=id=>document.getElementById(id);
-let recommendedBed=null, reminderTimer=null;
-const pad=n=>String(n).padStart(2,'0');
-function mins(t){const [h,m]=t.split(':').map(Number);return h*60+m}
-function clock(n){n=(n+1440)%1440;return pad(Math.floor(n/60))+':'+pad(n%60)}
-function calculate(){
- const age=Number($('age').value), wake=$('wake').value, hours=Number($('duration').value), latency=Number($('latency').value);
- if(age<13||age>17||!wake){alert('請輸入 13–17 歲的年齡，並選擇起床時間。');return}
- const asleep=mins(wake)-hours*60; recommendedBed=asleep-latency;
- $('bedtime').textContent=clock(recommendedBed);
- $('sleepChip').textContent='目標睡眠 '+hours+' 小時';
- $('wakeChip').textContent=clock(mins(wake))+' 起床';
- $('explain').textContent=`預計在 ${clock(asleep)} 左右入睡，預留約 ${latency} 分鐘讓自己慢慢睡著。`;
- $('windTime').textContent=clock(recommendedBed-60);
- $('screenTime').textContent=clock(recommendedBed-30);
- $('bedStep').textContent=clock(recommendedBed);
- $('result').classList.add('show');
- localStorage.setItem('sleepPlan',JSON.stringify({age,wake,hours,latency,bed:recommendedBed}));
- scheduleReminder();
+(function(){
+"use strict";const $=id=>document.getElementById(id);let recommendedBed=null,reminderTimer=null;
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const mins=t=>{let a=t.split(":").map(Number);return a[0]*60+a[1]};
+const clock=n=>{n=((n%1440)+1440)%1440;return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")};
+function months(){let n=Number($("age").value);return $("ageUnit").value==="months"?n:n*12}
+function guide(m){
+if(m<4)return{min:14,max:17,name:"新生兒（0–3 個月）",nap:true,clock:false};
+if(m<12)return{min:12,max:16,name:"嬰兒（4–11 個月）",nap:true,clock:true};
+if(m<36)return{min:11,max:14,name:"幼兒（1–2 歲）",nap:true,clock:true};
+if(m<72)return{min:10,max:13,name:"學齡前兒童（3–5 歲）",nap:true,clock:true};
+if(m<156)return{min:9,max:12,name:"學齡兒童（6–12 歲）",nap:false,clock:true};
+if(m<216)return{min:8,max:10,name:"青少年（13–17 歲）",nap:false,clock:true};
+if(m<732)return{min:7,max:9,name:"成人（18–60 歲）",nap:false,clock:true};
+if(m<780)return{min:7,max:9,name:"成人（61–64 歲）",nap:false,clock:true};
+return{min:7,max:8,name:"長者（65 歲以上）",nap:false,clock:true}}
+function updateAge(){let m=months();if(!Number.isFinite(m)||m<0||m>1440)return;let g=guide(m),d=$("duration");d.innerHTML="";
+for(let v=g.min;v<=g.max;v+=.5){let o=document.createElement("option");o.value=v;o.textContent=v+" 小時";d.appendChild(o)}
+d.value=String(Math.round((g.min+g.max)/2*2)/2);$("ageGuide").textContent=g.name+"：建議每日 "+g.min+"–"+g.max+" 小時"+(g.nap?"（包含白天小睡）":"")+"。";$("napField").style.display=g.nap&&m>=4?"block":"none"}
+function calculate(){let m=months(),g=guide(m),wake=$("wake").value,h=Number($("duration").value),lat=Number($("latency").value);
+if(!Number.isFinite(m)||m<0||m>1440||!wake){alert("請輸入有效年齡並選擇起床時間。");return}
+if(!g.clock){$("result").classList.add("show");$("bedtime").textContent="依寶寶睡眠訊號安排";$("sleepChip").textContent="每日總睡眠 "+g.min+"–"+g.max+" 小時";$("wakeChip").textContent="包含多次小睡";$("explain").textContent="新生兒睡眠通常分散在日夜多個時段，CDC 建議每日總睡眠約 14–17 小時；不適合用單一固定就寢時間。";$("windTime").textContent="觀察睡意訊號";$("screenTime").textContent="安靜、昏暗環境";$("bedStep").textContent="依需求安排睡眠";return}
+let naps=g.nap?Number($("naps").value||0):0;if(naps<0||naps>=h){alert("白天小睡時數必須小於每日目標睡眠時數。");return}
+let night=h-naps;recommendedBed=mins(wake)-night*60-lat;$("bedtime").textContent=clock(recommendedBed);$("sleepChip").textContent="每日總睡眠 "+h+" 小時";$("wakeChip").textContent=clock(mins(wake))+" 起床";$("explain").textContent=g.name+"建議每日 "+g.min+"–"+g.max+" 小時"+(g.nap?"（含白天小睡 "+naps+" 小時）":"")+"；預留 "+lat+" 分鐘入睡時間。";$("windTime").textContent=clock(recommendedBed-60);$("screenTime").textContent=clock(recommendedBed-30);$("bedStep").textContent=clock(recommendedBed);$("result").classList.add("show");put("sleepPlan",{age:$("age").value,ageUnit:$("ageUnit").value,wake,hours:h,latency:lat,naps});scheduleReminder()}
+function scheduleReminder(){if(reminderTimer)clearTimeout(reminderTimer);if(recommendedBed===null||!("Notification"in window)||Notification.permission!=="granted")return;let now=new Date(),t=new Date();t.setHours(Math.floor(recommendedBed/60),recommendedBed%60,0,0);if(t<=now)t.setDate(t.getDate()+1);reminderTimer=setTimeout(()=>{new Notification("睡前提醒 🌙",{body:"差不多該放慢步調，準備上床休息了！"});scheduleReminder()},t-now)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function todayISO(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function normalizeRecords(){
+ let a=get("sleepRecords",[]), changed=false;
+ a=a.map((r,i)=>{
+  if(!r||typeof r!=="object")return null;
+  let date=String(r.date||"");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){
+   let m=date.match(/^(\d{4})[\/年](\d{1,2})[\/月](\d{1,2})/);
+   if(m)date=m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0");
+   else {let parsed=new Date(date);if(!Number.isNaN(parsed.getTime()))date=parsed.getFullYear()+"-"+String(parsed.getMonth()+1).padStart(2,"0")+"-"+String(parsed.getDate()).padStart(2,"0");}
+   changed=true;
+  }
+  if(!date)return null;
+  return {...r,date};
+ }).filter(Boolean);
+ // Collapse duplicate dates, keeping the most recently stored entry.
+ let byDate={};a.forEach(r=>{byDate[r.date]=r});
+ let out=Object.values(byDate).sort((x,y)=>x.date.localeCompare(y.date));
+ if(changed||out.length!==get("sleepRecords",[]).length)put("sleepRecords",out);
+ return out;
 }
-function scheduleReminder(){
- if(reminderTimer)clearTimeout(reminderTimer);
- if(!recommendedBed||Notification.permission!=='granted')return;
- const now=new Date(), target=new Date();target.setHours(Math.floor(recommendedBed/60),recommendedBed%60,0,0);
- if(target<=now)target.setDate(target.getDate()+1);
- reminderTimer=setTimeout(()=>{new Notification('睡前提醒 🌙',{body:'差不多該放慢步調，準備上床休息了！'});scheduleReminder()},target-now);
+function dateLabel(iso){let p=iso.split("-");return p[0]+"/"+p[1]+"/"+p[2]}
+function resetEditor(){ $("recordDate").value=todayISO();$("actualBed").value="";$("actualWake").value="";$("memo").value="";$("save").textContent="儲存紀錄";$("cancelEdit").style.display="none";$("recordStatus").textContent="每個日期可保存一筆紀錄；再次儲存同一天會更新原紀錄。"}
+function loadRecord(date){
+ let r=normalizeRecords().find(x=>x.date===date);
+ if(!r){$("recordDate").value=date;$("actualBed").value="";$("actualWake").value="";$("memo").value="";$("save").textContent="儲存紀錄";$("cancelEdit").style.display="none";return}
+ $("recordDate").value=r.date;$("actualBed").value=r.bed||"";$("actualWake").value=r.wake||"";$("memo").value=r.memo||"";
+ $("save").textContent="更新紀錄";$("cancelEdit").style.display="inline-block";$("recordStatus").textContent="正在編輯 "+dateLabel(r.date)+" 的紀錄。";
 }
-$('calculate').onclick=calculate;
-$('notify').onclick=async()=>{
- if(!('Notification'in window)){$('notifyStatus').textContent='這個瀏覽器不支援通知。';return}
- const p=await Notification.requestPermission();
- $('notifyStatus').textContent=p==='granted'?'已允許通知。請保持網站開啟，提醒才會準時出現。': '尚未取得通知權限，請在瀏覽器設定中允許通知。';
- scheduleReminder();
-};
-function getRecords(){try{return JSON.parse(localStorage.getItem('sleepRecords')||'[]')}catch{return []}}
 function render(){
- const data=getRecords();
- if(!data.length){$('records').innerHTML='<p class="empty">目前還沒有紀錄。儲存今天的睡眠時間後，就會顯示在這裡。</p>';return}
- $('records').innerHTML=data.slice().reverse().map(r=>`<div class="saved-item"><div><strong>${r.date}　${r.bed} → ${r.wake}</strong><small>${r.duration} 小時${r.memo?' · '+escapeHtml(r.memo):''}</small></div><span>已儲存</span></div>`).join('');
+ let a=normalizeRecords().slice().sort((x,y)=>y.date.localeCompare(x.date));
+ $("records").innerHTML=a.length?a.map(r=>'<div class="saved-item"><div><strong>'+esc(dateLabel(r.date))+'　'+esc(r.bed)+' → '+esc(r.wake)+'</strong><small>'+esc(r.duration)+' 小時'+(r.memo?' · '+esc(r.memo):'')+'</small><div class="record-actions"><button class="secondary" type="button" data-edit="'+esc(r.date)+'">編輯</button><button class="danger" type="button" data-delete="'+esc(r.date)+'">刪除</button></div></div></div>').join(""):'<p class="empty">目前還沒有紀錄。儲存睡眠時間後，就會顯示在這裡。</p>';
 }
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('save').onclick=()=>{
- const bed=$('actualBed').value,wake=$('actualWake').value;
- if(!bed||!wake){alert('請先填寫實際上床與起床時間。');return}
- let d=mins(wake)-mins(bed);if(d<0)d+=1440;
- const row={date:new Date().toLocaleDateString('zh-TW'),bed,wake,duration:(d/60).toFixed(1),memo:$('memo').value};
- const data=getRecords();data.push(row);localStorage.setItem('sleepRecords',JSON.stringify(data));$('memo').value='';render();
-};
-$('clear').onclick=()=>{if(confirm('確定要清除所有睡眠紀錄嗎？')){localStorage.removeItem('sleepRecords');render()}};
-const saved=JSON.parse(localStorage.getItem('sleepPlan')||'null');
-if(saved){$('age').value=saved.age;$('wake').value=saved.wake;$('duration').value=String(saved.hours);$('latency').value=String(saved.latency);calculate()}
-render();
+function init(){$("age").addEventListener("input",updateAge);$("ageUnit").addEventListener("change",updateAge);$("calculate").addEventListener("click",calculate);
+$("notify").addEventListener("click",async()=>{if(!("Notification"in window)){$("notifyStatus").textContent="這個瀏覽器不支援通知。";return}try{let p=await Notification.requestPermission();$("notifyStatus").textContent=p==="granted"?"已允許通知。請保持網站開啟。":"尚未取得通知權限。";scheduleReminder()}catch(e){$("notifyStatus").textContent="無法啟用通知。"}});
+$("recordDate").value=todayISO();
+$("recordDate").addEventListener("change",()=>loadRecord($("recordDate").value));
+$("save").addEventListener("click",()=>{let date=$("recordDate").value,b=$("actualBed").value,w=$("actualWake").value;if(!date||!b||!w){alert("請選擇紀錄日期，並填寫實際上床與起床時間。");return}let d=mins(w)-mins(b);if(d===0){alert("上床與起床時間不能相同，請確認填寫是否正確。");return}if(d<0)d+=1440;let a=normalizeRecords(),idx=a.findIndex(r=>r.date===date),item={date,bed:b,wake:w,duration:(d/60).toFixed(1),memo:$("memo").value.trim()};if(idx>=0)a[idx]=item;else a.push(item);if(!put("sleepRecords",a)){alert("無法儲存紀錄，請檢查瀏覽器設定。");return}render();resetEditor();});
+$("cancelEdit").addEventListener("click",resetEditor);
+$("records").addEventListener("click",e=>{let edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(edit){loadRecord(edit.dataset.edit);return}if(del){let date=del.dataset.delete;if(!confirm("確定刪除 "+dateLabel(date)+" 的紀錄嗎？"))return;let a=normalizeRecords().filter(r=>r.date!==date);put("sleepRecords",a);if($("recordDate").value===date)resetEditor();render();}});
+$("clear").addEventListener("click",()=>{if(confirm("確定要清除所有睡眠紀錄嗎？")){localStorage.removeItem("sleepRecords");resetEditor();render()}});
+updateAge();let s=get("sleepPlan",null);if(s){$("age").value=s.age;$("ageUnit").value=s.ageUnit||"years";updateAge();$("wake").value=s.wake;$("duration").value=String(s.hours);$("latency").value=String(s.latency);if($("naps"))$("naps").value=s.naps||0}render()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
 </script>
 </body>
 </html>
