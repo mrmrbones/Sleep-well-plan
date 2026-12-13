@@ -187,4 +187,65 @@ $("age").addEventListener("input",updateAge);$("ageUnit").addEventListener("chan
 $("notify").addEventListener("click",async()=>{if(!("Notification"in window)){$("notifyStatus").textContent="這個瀏覽器不支援通知。";return}try{let p=await Notification.requestPermission();$("notifyStatus").textContent=p==="granted"?"已允許通知。請保持網站開啟。":"尚未取得通知權限。";scheduleReminder()}catch(e){$("notifyStatus").textContent="無法啟用通知。"}});
 $("recordDate").value=todayISO();
 $("recordDate").addEventListener("change",()=>loadRecord($("recordDate").value));
-$("save").addEventListener("click",()=>{let date=$("recordDate").value,b=$("actualBed").value,w=$("actualWake").value;if(!date||!b||!w){alert("請選擇紀錄日期，並填寫實際上床與起床時間。");return}if(!selectedMood){alert("請選擇今天醒來後的精神狀況。");return}let d=mins(w)-mins(b);if(d===0){alert("上床與起床時間不能相同，請確認填寫是否正確。");return}if(d<0)d+=1440;let a=normalizeRecords(),idx=a.findIndex(r=>r.date===date
+$("save").addEventListener("click",()=>{let date=$("recordDate").value,b=$("actualBed").value,w=$("actualWake").value;if(!date||!b||!w){alert("請選擇紀錄日期，並填寫實際上床與起床時間。");return}if(!selectedMood){alert("請選擇今天醒來後的精神狀況。");return}let d=mins(w)-mins(b);if(d===0){alert("上床與起床時間不能相同，請確認填寫是否正確。");return}if(d<0)d+=1440;let a=normalizeRecords(),idx=a.findIndex(r=>r.date===date),item={date,bed:b,wake:w,duration:(d/60).toFixed(1),memo:$("memo").value.trim(),mood:selectedMood};if(idx>=0)a[idx]=item;else a.push(item);if(!put("sleepRecords",a)){alert("無法儲存紀錄，請檢查瀏覽器設定。");return}render();updateMoodView();resetEditor();});
+$("cancelEdit").addEventListener("click",resetEditor);
+$("records").addEventListener("click",e=>{let edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(edit){loadRecord(edit.dataset.edit);return}if(del){let date=del.dataset.delete;if(!confirm("確定刪除 "+dateLabel(date)+" 的紀錄嗎？"))return;let a=normalizeRecords().filter(r=>r.date!==date);put("sleepRecords",a);if($("recordDate").value===date)resetEditor();render();updateMoodView();}});
+$("clear").addEventListener("click",()=>{if(confirm("確定要清除所有睡眠紀錄嗎？")){localStorage.removeItem("sleepRecords");resetEditor();render();updateMoodView()}});
+updateAge();let s=get("sleepPlan",null);if(s){$("age").value=s.age;$("ageUnit").value=s.ageUnit||"years";updateAge();$("wake").value=s.wake;if($("usualBed"))$("usualBed").value=s.usualBed||"22:30";$("duration").value=String(s.hours);if(!$("duration").value&&$("duration").options.length)$("duration").selectedIndex=0;$("latency").value=String(s.latency);if($("naps"))$("naps").value=s.naps||0}render();updateMoodView();setTimeout(()=>$("intro").classList.add("done"),1700)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){try{init()}catch(err){console.error("網站初始化失敗：",err);let b=$("calculate");if(b)b.onclick=function(){alert("網站初始化失敗，請重新整理頁面；若持續發生請截圖給我。");};}});else{try{init()}catch(err){console.error("網站初始化失敗：",err);let b=$("calculate");if(b)b.onclick=function(){alert("網站初始化失敗，請重新整理頁面；若持續發生請截圖給我。");};}}
+})();
+</script>
+
+<script>
+/* Independent calculation fallback: does not depend on the original app init. */
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  function toMinutes(value){ if(!/^\d{2}:\d{2}$/.test(value)) return NaN; var p=value.split(':').map(Number); return p[0]*60+p[1]; }
+  function fmt(n){ n=((n%1440)+1440)%1440; return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'); }
+  function calculateDirect(){
+    var age=Number(byId('age').value), unit=byId('ageUnit').value;
+    var months=unit==='months'?age:age*12;
+    var wake=toMinutes(byId('wake').value), hours=Number(byId('duration').value), latency=Number(byId('latency').value);
+    if(!Number.isFinite(age)||age<0||!Number.isFinite(wake)){ alert('請先確認年齡與起床時間。'); return; }
+    var guide = months<4?{min:14,max:17,clock:false,nap:true,name:'新生兒'}:
+      months<12?{min:12,max:16,clock:true,nap:true,name:'嬰兒'}:
+      months<36?{min:11,max:14,clock:true,nap:true,name:'幼兒'}:
+      months<72?{min:10,max:13,clock:true,nap:true,name:'學齡前兒童'}:
+      months<156?{min:9,max:12,clock:true,nap:false,name:'學齡兒童'}:
+      months<216?{min:8,max:10,clock:true,nap:false,name:'青少年'}:
+      months<732?{min:7,max:9,clock:true,nap:false,name:'成人'}:
+      months<780?{min:7,max:9,clock:true,nap:false,name:'成人'}:{min:7,max:8,clock:true,nap:false,name:'長者'};
+    var result=byId('result');
+    if(!guide.clock){
+      byId('bedtime').textContent='依寶寶睡眠訊號安排';
+      byId('sleepChip').textContent='每日總睡眠 '+guide.min+'–'+guide.max+' 小時';
+      byId('wakeChip').textContent='包含多次小睡';
+      byId('explain').textContent='新生兒睡眠分散在日夜多個時段，建議觀察睡意訊號安排休息，不以單一固定就寢時間計算。';
+      byId('windTime').textContent='觀察睡意訊號'; byId('screenTime').textContent='安靜、昏暗環境'; byId('bedStep').textContent='依需求安排睡眠';
+      result.classList.add('show'); result.scrollIntoView({behavior:'smooth',block:'start'}); return;
+    }
+    if(!Number.isFinite(hours)||hours<=0||!Number.isFinite(latency)){ alert('請選擇每日目標睡眠時數及入睡時間。'); return; }
+    var naps=guide.nap?Number(byId('naps').value||0):0;
+    if(!Number.isFinite(naps)||naps<0||naps>=hours){ alert('白天小睡時數必須小於每日目標睡眠時數。'); return; }
+    var bedtime=wake-(hours-naps)*60-latency;
+    byId('bedtime').textContent=fmt(bedtime);
+    byId('sleepChip').textContent='每日總睡眠 '+hours+' 小時';
+    byId('wakeChip').textContent=fmt(wake)+' 起床';
+    byId('explain').textContent=guide.name+'建議每日 '+guide.min+'–'+guide.max+' 小時；已預留 '+latency+' 分鐘入睡時間。'+(guide.nap?' 白天小睡 '+naps+' 小時。':'')+(byId('usualBed').value?' 你目前填寫的就寢時間是 '+byId('usualBed').value+'。':'');
+    byId('windTime').textContent=fmt(bedtime-60); byId('screenTime').textContent=fmt(bedtime-30); byId('bedStep').textContent=fmt(bedtime);
+    result.classList.add('show');
+    try{localStorage.setItem('sleepPlan',JSON.stringify({age:byId('age').value,ageUnit:unit,wake:byId('wake').value,usualBed:byId('usualBed').value,hours:hours,latency:latency,naps:naps}));}catch(e){}
+    result.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  document.addEventListener('click',function(event){
+    var button=event.target.closest && event.target.closest('#calculate');
+    if(!button)return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    try{calculateDirect();}catch(error){console.error(error);alert('計算仍有錯誤：請重新整理網站後再試。');}
+  },true);
+  window.runSleepCalculation=calculateDirect;
+})();
+</script>
+
+</body>
+</html>
