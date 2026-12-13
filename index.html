@@ -24,33 +24,8 @@ button{border:0;border-radius:12px;background:var(--accent);color:white;padding:
 .loader-track i{display:block;width:40%;height:100%;background:#d9e5ff;border-radius:9px;animation:loading 1.3s ease-in-out infinite}
 @keyframes moonFloat{50%{transform:translateY(-9px) rotate(-8deg)}}@keyframes twinkle{to{opacity:.25;transform:scale(.7)}}@keyframes loading{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
 .mood-card{display:flex;gap:16px;align-items:center;background:#f2f5ff;border:1px solid #dfe6ff;border-radius:18px;padding:15px;margin:12px 0}
-/* Walking mood character */
-.mascot{width:116px;height:104px;flex:0 0 116px;position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:16px;background:linear-gradient(145deg,#fff,#e2eaff)}
-.walker{position:relative;width:58px;height:84px;animation:walkAcross 4.8s ease-in-out infinite alternate}
-.creature-body{position:absolute;left:7px;top:13px;width:44px;height:48px;border-radius:48% 48% 42% 42%;background:linear-gradient(145deg,#ffe49b,#ffbf69);border:2px solid #e9a84f;box-shadow:inset -5px -4px 0 #f4b65e;animation:bodyBounce .42s ease-in-out infinite alternate}
-.creature-face{position:absolute;inset:0}
-.eye{position:absolute;top:16px;width:5px;height:8px;border-radius:50%;background:#493b39}
-.eye.left{left:11px}.eye.right{right:11px}
-.mouth{position:absolute;left:50%;top:29px;width:12px;height:7px;border-bottom:2px solid #8f4e49;border-radius:0 0 50% 50%;transform:translateX(-50%)}
-.cheek{position:absolute;top:27px;width:8px;height:5px;border-radius:50%;background:#f28e83;opacity:.7}.cheek.left{left:4px}.cheek.right{right:4px}
-.arm{position:absolute;top:38px;width:8px;height:24px;border-radius:8px;background:#ffc16c;border:2px solid #e9a84f;transform-origin:top center;animation:armSwing .42s ease-in-out infinite alternate}
-.arm.left{left:1px}.arm.right{right:1px;animation-delay:-.42s}
-.leg{position:absolute;top:57px;width:10px;height:23px;border-radius:7px;background:#7485c8;transform-origin:top center;animation:legSwing .42s ease-in-out infinite alternate}
-.leg.left{left:15px}.leg.right{right:15px;animation-delay:-.42s}
-.mascot[data-mood="1"] .creature-body,.mascot[data-mood="2"] .creature-body{background:linear-gradient(145deg,#c9d8f5,#9eb4e8);border-color:#8198cb}
-.mascot[data-mood="4"] .creature-body{background:linear-gradient(145deg,#ffe7a1,#ffc86e)}
-.mascot[data-mood="5"] .creature-body{background:linear-gradient(145deg,#c4f1c9,#7bd99a);border-color:#62bd80}
-.mascot[data-mood="1"] .eye,.mascot[data-mood="2"] .eye{height:3px;top:19px;border-radius:5px 5px 0 0}
-.mascot[data-mood="1"] .mouth{width:10px;height:5px;border:2px solid #8f4e49;border-bottom:0;border-radius:10px 10px 0 0;top:31px}
-.mascot[data-mood="4"] .mouth,.mascot[data-mood="5"] .mouth{height:10px;width:14px;background:#8f4e49;border:0;border-radius:3px 3px 12px 12px;top:27px}
-.mascot[data-mood="5"] .walker{animation-duration:2.8s}
-.mascot[data-mood="1"] .walker{animation-duration:7s}
-@keyframes walkAcross{from{transform:translateX(-19px)}to{transform:translateX(19px)}}
-@keyframes bodyBounce{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-5px) rotate(2deg)}}
-@keyframes armSwing{from{transform:rotate(28deg)}to{transform:rotate(-28deg)}}
-@keyframes legSwing{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
-@keyframes mascotPop{0%{transform:scale(.75)}65%{transform:scale(1.12)}100%{transform:scale(1)}}.mascot-pop{animation:mascotPop .55s ease-out!important}
-@media(prefers-reduced-motion:reduce){.walker,.creature-body,.arm,.leg{animation:none!important}}
+.mascot{width:86px;height:86px;flex:0 0 86px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#e2eaff);font-size:48px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}@keyframes mascotPop{0%{transform:scale(.75) rotate(-8deg)}65%{transform:scale(1.12) rotate(5deg)}100%{transform:scale(1) rotate(0)}}.mascot-pop{animation:mascotPop .55s ease-out,bob 2.4s .55s ease-in-out infinite!important}
 .mood-options{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 .mood-choice{background:#f0f3ff;color:#34446f;border:1px solid #dce3f7;padding:10px 4px;font-size:13px}
 .mood-choice[aria-pressed="true"]{background:#5268c9;color:white;outline:3px solid #dce3ff}
@@ -65,6 +40,14 @@ button{border:0;border-radius:12px;background:var(--accent);color:white;padding:
  <span class="star s1">✦</span><span class="star s2">✧</span><span class="star s3">✦</span>
  <div class="intro-inner"><div class="moon">🌙</div><h2>Sleep Well Plan</h2><p>正在整理你的睡眠計畫……</p><div class="loader-track"><i></i></div></div>
 </div>
+<script>
+// Safety fallback: even if the main app script encounters an error, hide the loading screen.
+(function(){
+  function hideIntro(){var el=document.getElementById("intro");if(el)el.classList.add("done");}
+  window.addEventListener("load",function(){setTimeout(hideIntro,500);},{once:true});
+  setTimeout(hideIntro,5000);
+})();
+</script>
 <main>
  <header class="hero">
   <div class="eyebrow">SLEEP ROUTINE PLANNER</div>
@@ -115,7 +98,7 @@ button{border:0;border-radius:12px;background:var(--accent);color:white;padding:
  </section>
  <section class="card saved">
   <h2>③ 今日精神狀態</h2>
-  <div class="mood-card"><div class="mascot" id="mascot" data-mood="0" role="img" aria-label="會依精神狀態改變表情的走路小角色"><div class="walker"><span class="arm left"></span><span class="arm right"></span><span class="leg left"></span><span class="leg right"></span><div class="creature-body"><div class="creature-face"><i class="eye left"></i><i class="eye right"></i><i class="cheek left"></i><i class="cheek right"></i><i class="mouth"></i></div></div></div></div><div><strong id="moodTitle">記錄你的感受</strong><p id="moodMessage" class="note" style="margin:5px 0 0">小角色會持續走動，並依照你的精神狀態改變表情。</p></div></div>
+  <div class="mood-card"><div class="mascot" id="mascot">🌙</div><div><strong id="moodTitle">記錄你的感受</strong><p id="moodMessage" class="note" style="margin:5px 0 0">完成每日紀錄後，這裡會用小動畫呈現最近的精神狀態。</p></div></div>
   <h3 style="font-size:16px;margin:18px 0 8px">最近 7 天的精神變化</h3>
   <div id="moodHistory" class="mood-history"><p class="empty">累積紀錄後，會在這裡顯示趨勢。</p></div>
  </section>
@@ -133,8 +116,8 @@ const moodInfo={1:{emoji:"😴",title:"今天比較疲倦",message:"今天先留
 function setMood(n){selectedMood=Number(n)||0;document.querySelectorAll(".mood-choice").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.mood)===selectedMood)))}
 function updateMoodView(){
  let a=normalizeRecords().filter(r=>r.mood>=1&&r.mood<=5).sort((x,y)=>y.date.localeCompare(x.date)),latest=a[0];
- if(latest){let m=moodInfo[latest.mood];$("mascot").dataset.mood=String(latest.mood);$("mascot").setAttribute("aria-label",m.title+"，角色正在走動");$("mascot").classList.remove("mascot-pop");void $("mascot").offsetWidth;$("mascot").classList.add("mascot-pop");$("moodTitle").textContent=m.title;$("moodMessage").textContent=m.message+"（最近紀錄："+dateLabel(latest.date)+"）"}
- else{$("mascot").dataset.mood="0";$("mascot").setAttribute("aria-label","等待每日精神狀態紀錄的小角色");$("moodTitle").textContent="記錄你的感受";$("moodMessage").textContent="小角色會持續走動；儲存紀錄後，還會依精神狀態改變表情與動作。"}
+ if(latest){let m=moodInfo[latest.mood];$("mascot").textContent=m.emoji;$("mascot").classList.remove("mascot-pop");void $("mascot").offsetWidth;$("mascot").classList.add("mascot-pop");$("moodTitle").textContent=m.title;$("moodMessage").textContent=m.message+"（最近紀錄："+dateLabel(latest.date)+"）"}
+ else{$("mascot").textContent="🌙";$("moodTitle").textContent="記錄你的感受";$("moodMessage").textContent="完成每日紀錄後，這裡會用小動畫呈現最近的精神狀態。"}
  let recent=a.slice(0,7).reverse();
  $("moodHistory").innerHTML=recent.length?recent.map(r=>'<div class="mood-day"><span>'+esc(dateLabel(r.date).slice(5))+'</span><div class="mood-bar"><i style="width:'+(r.mood*20)+'%"></i></div><span>'+moodInfo[r.mood].emoji+'</span></div>').join(""):'<p class="empty">累積紀錄後，會在這裡顯示趨勢。</p>';
 }
@@ -166,6 +149,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function todayISO(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function normalizeRecords(){
  let a=get("sleepRecords",[]), changed=false;
+ if(!Array.isArray(a))a=[];
  a=a.map((r,i)=>{
   if(!r||typeof r!=="object")return null;
   let date=String(r.date||"");
@@ -190,4 +174,18 @@ function loadRecord(date){
  let r=normalizeRecords().find(x=>x.date===date);
  if(!r){$("recordDate").value=date;$("actualBed").value="";$("actualWake").value="";$("memo").value="";setMood(0);$("save").textContent="儲存紀錄";$("cancelEdit").style.display="none";return}
  $("recordDate").value=r.date;$("actualBed").value=r.bed||"";$("actualWake").value=r.wake||"";$("memo").value=r.memo||"";setMood(r.mood||0);
- $("save").textCon
+ $("save").textContent="更新紀錄";$("cancelEdit").style.display="inline-block";$("recordStatus").textContent="正在編輯 "+dateLabel(r.date)+" 的紀錄。";
+}
+function render(){
+ let a=normalizeRecords().slice().sort((x,y)=>y.date.localeCompare(x.date));
+ $("records").innerHTML=a.length?a.map(r=>'<div class="saved-item"><div><strong>'+esc(dateLabel(r.date))+'　'+esc(r.bed)+' → '+esc(r.wake)+'</strong><small>'+esc(r.duration)+' 小時'+(r.mood&&moodInfo[r.mood]?' · 精神狀態 '+moodInfo[r.mood].emoji+' '+moodInfo[r.mood].title:' · 尚未填寫精神狀態')+(r.memo?' · '+esc(r.memo):'')+'</small><div class="record-actions"><button class="secondary" type="button" data-edit="'+esc(r.date)+'">編輯</button><button class="danger" type="button" data-delete="'+esc(r.date)+'">刪除</button></div></div></div>').join(""):'<p class="empty">目前還沒有紀錄。儲存睡眠時間後，就會顯示在這裡。</p>';
+}
+function init(){document.querySelectorAll(".mood-choice").forEach(b=>b.addEventListener("click",()=>setMood(b.dataset.mood)));
+$("age").addEventListener("input",updateAge);$("ageUnit").addEventListener("change",updateAge);$("calculate").addEventListener("click",calculate);
+$("notify").addEventListener("click",async()=>{if(!("Notification"in window)){$("notifyStatus").textContent="這個瀏覽器不支援通知。";return}try{let p=await Notification.requestPermission();$("notifyStatus").textContent=p==="granted"?"已允許通知。請保持網站開啟。":"尚未取得通知權限。";scheduleReminder()}catch(e){$("notifyStatus").textContent="無法啟用通知。"}});
+$("recordDate").value=todayISO();
+$("recordDate").addEventListener("change",()=>loadRecord($("recordDate").value));
+$("save").addEventListener("click",()=>{let date=$("recordDate").value,b=$("actualBed").value,w=$("actualWake").value;if(!date||!b||!w){alert("請選擇紀錄日期，並填寫實際上床與起床時間。");return}if(!selectedMood){alert("請選擇今天醒來後的精神狀況。");return}let d=mins(w)-mins(b);if(d===0){alert("上床與起床時間不能相同，請確認填寫是否正確。");return}if(d<0)d+=1440;let a=normalizeRecords(),idx=a.findIndex(r=>r.date===date),item={date,bed:b,wake:w,duration:(d/60).toFixed(1),memo:$("memo").value.trim(),mood:selectedMood};if(idx>=0)a[idx]=item;else a.push(item);if(!put("sleepRecords",a)){alert("無法儲存紀錄，請檢查瀏覽器設定。");return}render();updateMoodView();resetEditor();});
+$("cancelEdit").addEventListener("click",resetEditor);
+$("records").addEventListener("click",e=>{let edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(edit){loadRecord(edit.dataset.edit);return}if(del){let date=del.dataset.delete;if(!confirm("確定刪除 "+dateLabel(date)+" 的紀錄嗎？"))return;let a=normalizeRecords().filter(r=>r.date!==date);put("sleepRecords",a);if($("recordDate").value===date)resetEditor();render();updateMoodView();}});
+$("clear").addEventListener("click",()=>{if(confirm("確定要清除所有睡眠紀錄嗎？")){localStorage.removeItem("sleepRecords");resetEditor();render();upda
